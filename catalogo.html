@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo de Productos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
+.hero{padding:1.5rem 1rem;text-align:center;background:#fff;border-bottom:1px solid #e0e0e0}
+.hero h1{font-size:22px;font-weight:600}
+.hero p{font-size:14px;color:#666;margin-top:4px}
+.tabs{display:flex;gap:6px;padding:1rem;flex-wrap:wrap;justify-content:center;background:#fff;border-bottom:1px solid #e0e0e0}
+.tab{padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid #ccc;background:#fff;color:#555}
+.tab.active{background:#dbeafe;color:#1e40af;border-color:#93c5fd;font-weight:600}
+.search-bar{padding:0.75rem 1rem;background:#fff;border-bottom:1px solid #e0e0e0}
+.search-bar input{width:100%;padding:8px 12px;border-radius:8px;border:1px solid #ccc;font-size:14px;background:#f9f9f9}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:1rem;max-width:1100px;margin:0 auto}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card-img{width:100%;height:130px;object-fit:cover;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:40px}
+.card-img img{width:100%;height:130px;object-fit:cover}
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:6px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600}
+.badge-agro{background:#c0dd97;color:#27500a}
+.badge-entomo{background:#9fe1cb;color:#085041}
+.badge-kiki{background:#f4c0d1;color:#72243e}
+.badge-tracto{background:#b5d4f4;color:#0c447c}
+.card-name{font-size:14px;font-weight:600;line-height:1.3}
+.card-desc{font-size:12px;color:#555;line-height:1.5;flex:1}
+.specs{font-size:11px;color:#888;line-height:1.5;border-top:1px solid #f0f0f0;padding-top:6px;margin-top:2px}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:8px;background:#25D366;color:#fff;font-size:13px;font-weight:600;text-decoration:none;margin-top:6px}
+.wa-btn:hover{background:#1ebe5d}
+.empty{text-align:center;padding:3rem;color:#888;grid-column:1/-1;font-size:14px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Catálogo de productos</h1>
+  <p>Agro Heredad · Entomo Farm · KikiPaws · Tracto Partes</p>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="setTab('todos',this)">Todos</div>
+  <div class="tab" onclick="setTab('agro',this)">Agro Heredad</div>
+  <div class="tab" onclick="setTab('entomo',this)">Entomo Farm</div>
+  <div class="tab" onclick="setTab('kiki',this)">KikiPaws</div>
+  <div class="tab" onclick="setTab('tracto',this)">Tracto Partes</div>
+</div>
+<div class="search-bar"><input type="text" id="search" placeholder="Buscar producto..." oninput="render()"></div>
+<div class="grid" id="grid"></div>
+<script>
+const WA='50671575996';
+const negocios={
+  agro:{label:'Agro Heredad',badge:'badge-agro'},
+  entomo:{label:'Entomo Farm',badge:'badge-entomo'},
+  kiki:{label:'KikiPaws',badge:'badge-kiki'},
+  tracto:{label:'Tracto Partes',badge:'badge-tracto'}
+};
+const productos=[
+  {
+    id:1,neg:'agro',
+    nombre:'Bomba estacionaria DK-6S',
+    desc:'Motor 1.5HP, potente y confiable. Incluye 20m de manguera, soporta hasta 200m. Ideal para riego y fumigación de cultivos.',
+    specs:'Motor: 1.5HP · 33CC · 1740RPM · Presión: 362PSI · Succión: 5.1L/min · Peso: 8.7kg',
+    emoji:'💦'
+  },
+  {
+    id:2,neg:'agro',
+    nombre:'Bomba estacionaria 6.5HP',
+    desc:'Alta potencia para grandes extensiones. Incluye 50m de manguera, soporta hasta 500m. Perfecta para fincas y terrenos extensos.',
+    specs:'Motor: 6.5HP · Alta presión · Uso profesional',
+    emoji:'⚙️'
+  }
+];
+let tabActual='todos';
+function setTab(t,el){
+  tabActual=t;
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  let lista=productos;
+  if(tabActual!=='todos') lista=lista.filter(p=>p.neg===tabActual);
+  if(q) lista=lista.filter(p=>p.nombre.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+  const g=document.getElementById('grid');
+  if(!lista.length){g.innerHTML='<div class="empty">Aún no hay productos en esta sección</div>';return;}
+  g.innerHTML=lista.map(p=>{
+    const n=negocios[p.neg];
+    const msg=encodeURIComponent('Hola! Me interesa: *'+p.nombre+'* - '+n.label);
+    return '<div class="card">'
+      +'<div class="card-img">'+p.emoji+'</div>'
+      +'<div class="card-body">'
+      +'<span class="badge '+n.badge+'">'+n.label+'</span>'
+      +'<div class="card-name">'+p.nombre+'</div>'
+      +'<div class="card-desc">'+p.desc+'</div>'
+      +(p.specs?'<div class="specs">'+p.specs+'</div>':'')
+      +'<a class="wa-btn" href="https://wa.me/'+WA+'?text='+msg+'" target="_blank">'
+      +'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
+      +' Consultar por WhatsApp</a>'
+      +'</div></div>';
+  }).join('');
+}
+render();
+</script>
+</body>
+</html>
